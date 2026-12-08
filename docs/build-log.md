@@ -2,6 +2,13 @@
 
 Newest first. One entry per session: what was done, what broke, what was learned.
 
+## 2026-12-09
+- Booted the Windows VM with CPU `x86-64-v2-AES` and ballooning off. VBS is not running (`Win32_DeviceGuard` status 0, no services).
+- Watched it for 20 minutes: guest agent, guest clock and SSH checked every 30s, 30/30 passed. The freeze is fixed.
+- Snapshot `clean` taken.
+- Confirmed the Wazuh agent reports over the lab network (`10.10.10.20` to `10.10.10.10`), then removed `net0`. The VM now has only the `vmbr1` NIC and no internet; agent 001 stays Active. Phase 4 done.
+- **Learned:** CPU type `host` exposes enough to Windows 11 for it to turn on VBS after an update, which hung the nested VM. The balloon change was made at the same time, so it isn't isolated as a cause.
+
 ## 2026-11-23 (late session)
 - Built the Windows 11 VM (ID 101). Only Windows Setup used the console; the rest was done over SSH with the scripts now in `configs/windows/`.
 - Working on it: Script Block Logging + audit policy, Sysmon with sysmon-modular, Wazuh agent `WIN11-LAB` Active over the lab network, Atomic Red Team with prereqs for five techniques, RDP.

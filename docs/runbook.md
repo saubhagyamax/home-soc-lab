@@ -139,7 +139,7 @@ Only Windows Setup needs the console. Everything after it is done over SSH from 
 | Setting | Value |
 | --- | --- |
 | Machine | q35, OVMF (UEFI), EFI disk with pre-enrolled keys, TPM v2.0, Qemu Agent on |
-| CPU type | `x86-64-v2-AES`, **not** `host` (untested fix: with `host` the VM froze after Windows Update, suspected VBS under nested virtualisation) |
+| CPU type | `x86-64-v2-AES`, **not** `host` (with `host` the VM froze after Windows Update: VBS under nested virtualisation. Fixed and tested 2026-12-09) |
 | CPU / RAM | 2 cores, 4096 MB, ballooning off |
 | Disk | 64GB `local-lvm`, VirtIO SCSI single, Discard + SSD + IO thread |
 | CD drives | Win11 eval ISO (`ide2`), `virtio-win.iso` (`sata0`) |

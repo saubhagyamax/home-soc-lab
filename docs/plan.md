@@ -36,9 +36,9 @@ Tick items off as they're done and add a dated entry to [build-log.md](build-log
 - [x] Sysmon installed with sysmon-modular config
 - [x] Wazuh agent with Sysmon and PowerShell channels
 - [x] Atomic Red Team installed, prereqs fetched
-- [ ] Moved to `vmbr1` at `10.10.10.20`, agent Active
-- [ ] Snapshot `clean`
-- [ ] **Fix: VM freezes a few minutes after boot since the first update reboot**
+- [x] Moved to `vmbr1` at `10.10.10.20`, agent Active
+- [x] Snapshot `clean`
+- [x] Fix: VM froze a few minutes after boot since the first update reboot (CPU type `x86-64-v2-AES`)
 
 ## Phase 5: Ubuntu target
 - [ ] VM: 1 vCPU, 1GB, 20GB
