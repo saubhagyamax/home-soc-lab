@@ -2,6 +2,15 @@
 
 Newest first. One entry per session: what was done, what broke, what was learned.
 
+## 2026-12-23
+- First detection finished: [T1003.001](../detections/T1003.001.md), LSASS memory, with rules 100100 to 100102. Also added [T1562.001](../detections/T1562.001.md), Defender turned off, as rule 100103.
+- Defender blocked both Atomic tests at first, and Wazuh showed nothing about it. The agent wasn't collecting Defender's log. Added the `Windows Defender/Operational` channel; blocked attacks now raise 62123.
+- Reran with real-time protection briefly off. All the rules fired. Protection is back on and the dumps were deleted.
+- **False positive:** 100100 fired on the Wazuh agent itself each time it started. Excluded by full path.
+- **Gaps closed:** name-only exclusions could be dodged by a fake `csrss.exe`, and `#+24` got past the MiniDump rule.
+- Triaged the final run as a practice incident; the write-up is in the T1003.001 page.
+- **Learned:** a rule only works if the log reaches the SIEM. Exclude by full path, not filename. `wazuh-logtest` can't match pasted Windows events without a temporary change to rule 60000 (see the runbook).
+
 ## 2026-12-09
 - Booted the Windows VM with CPU `x86-64-v2-AES` and ballooning off. VBS is not running (`Win32_DeviceGuard` status 0, no services).
 - Watched it for 20 minutes: guest agent, guest clock and SSH checked every 30s, 30/30 passed. The freeze is fixed.

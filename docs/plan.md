@@ -55,7 +55,8 @@ Tick items off as they're done and add a dated entry to [build-log.md](build-log
 - [ ] T1059.001 PowerShell
 - [ ] T1053.005 Scheduled task
 - [ ] T1547.001 Registry Run key
-- [ ] T1003.001 LSASS access
+- [x] T1003.001 LSASS access
+- [x] T1562.001 Defender turned off (added during the LSASS test)
 - [ ] T1110.001 SSH brute force
 - [ ] T1136.001 Local account creation
 

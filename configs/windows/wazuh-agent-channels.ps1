@@ -2,13 +2,17 @@ $ErrorActionPreference = "Stop"
 $conf = "C:\Program Files (x86)\ossec-agent\ossec.conf"
 $blocks = @"
 
-  <!-- Lab: Sysmon and PowerShell operational logs -->
+  <!-- Lab: Sysmon, PowerShell and Defender operational logs -->
   <localfile>
     <location>Microsoft-Windows-Sysmon/Operational</location>
     <log_format>eventchannel</log_format>
   </localfile>
   <localfile>
     <location>Microsoft-Windows-PowerShell/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-Windows Defender/Operational</location>
     <log_format>eventchannel</log_format>
   </localfile>
 

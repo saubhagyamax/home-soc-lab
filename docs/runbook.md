@@ -176,7 +176,7 @@ Don't start it from the CLI: the "Press any key to boot from CD" prompt only las
 **Wazuh agent**
 
 13. Download `https://packages.wazuh.com/4.x/windows/wazuh-agent-<version>-1.msi` (check it's signed by Wazuh) and install with `msiexec /i <msi> /qn WAZUH_MANAGER=10.10.10.10 WAZUH_AGENT_NAME=WIN11-LAB`.
-14. [`wazuh-agent-channels.ps1`](../configs/windows/wazuh-agent-channels.ps1) adds the Sysmon and PowerShell channels and starts `WazuhSvc`. On the manager, `sudo /var/ossec/bin/agent_control -l` should show the agent **Active**.
+14. [`wazuh-agent-channels.ps1`](../configs/windows/wazuh-agent-channels.ps1) adds the Sysmon, PowerShell and Defender channels and starts `WazuhSvc`. On the manager, `sudo /var/ossec/bin/agent_control -l` should show the agent **Active**.
 
 **Atomic Red Team**
 
@@ -238,7 +238,9 @@ Don't start it from the CLI: the "Press any key to boot from CD" prompt only las
 **Custom rules:**
 - They go in `/var/ossec/etc/rules/local_rules.xml`, with IDs 100000–120000.
 - Always test with `/var/ossec/bin/wazuh-logtest`, then `sudo systemctl restart wazuh-manager`.
-- The draft LSASS rule 100100 is untested. If logtest shows no match, swap `<if_group>windows</if_group>` for the parent Sysmon rule ID (`<if_sid>`).
+- `wazuh-logtest` decodes pasted Windows events as `json`, so the Windows rules never match. To test them, back up `/var/ossec/ruleset/rules/0575-win-base_rules.xml`, then in rule 60000 remove `<category>ossec</category>` and change `windows_eventchannel` to `json`. Run logtest, then **restore the file before restarting the manager**.
+- Check the syntax with `sudo /var/ossec/bin/wazuh-analysisd -t` before restarting.
+- If Defender blocks a test, the tool never starts and Sysmon rules stay quiet. Look for 62123 instead.
 
 **Starter techniques:** see [detections/README.md](../detections/README.md).
 

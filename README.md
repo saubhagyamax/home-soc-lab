@@ -15,7 +15,7 @@ Everything runs on one dedicated laptop (Lenovo Legion 5i, 16GB RAM) using Proxm
 | 4 | Windows 11 victim (Sysmon + agent) | Done |
 | 5 | Ubuntu target (auditd + agent) | Not started |
 | 6 | MacBook as control centre | Not started |
-| 7 | Attack, detect, tune (Atomic Red Team) | Not started |
+| 7 | Attack, detect, tune (Atomic Red Team) | In progress (2 techniques done) |
 | 8 | Write-ups | Ongoing |
 
 Checklist: [docs/plan.md](docs/plan.md) · Step-by-step build: [docs/runbook.md](docs/runbook.md) · Progress log: [docs/build-log.md](docs/build-log.md)

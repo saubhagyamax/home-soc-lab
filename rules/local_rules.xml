@@ -8,15 +8,56 @@
 
 <group name="lab,credential_access,">
 
-  <!-- DRAFT: untested. If logtest shows no match, swap if_group for the
-       parent Sysmon rule ID that logtest reports (if_sid). -->
+  <!-- T1003.001: process opened a handle to LSASS (Sysmon event 10).
+       Built-in 92900 only covers access masks 0x1010 and 0x40; this covers any mask.
+       Baseline on WIN11-LAB: wininit.exe, csrss.exe and the Wazuh agent (on start)
+       touch LSASS. Excluded by full path so a renamed copy elsewhere still alerts. -->
   <rule id="100100" level="12">
-    <if_group>windows</if_group>
-    <field name="win.system.eventID">^10$</field>
+    <if_group>sysmon_event_10</if_group>
     <field name="win.eventdata.targetImage" type="pcre2">(?i)\\lsass\.exe$</field>
-    <description>LSASS accessed by $(win.eventdata.sourceImage) - possible credential dumping</description>
+    <field name="win.eventdata.sourceImage" type="pcre2" negate="yes">(?i)^C:\\+(Windows\\+System32\\+(wininit|csrss)|Program Files \(x86\)\\+ossec-agent\\+wazuh-agent)\.exe$</field>
+    <description>LSASS accessed by $(win.eventdata.sourceImage) with access $(win.eventdata.grantedAccess) - possible credential dumping</description>
     <mitre>
       <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+  <!-- T1003.001: comsvcs.dll MiniDump (LOLBin), by name or ordinal 24
+       (#24, #+24, #024). Matches the command line, so the process has to start.
+       If Defender blocks it first, this stays quiet and 62123 (Defender 1116) fires. -->
+  <rule id="100101" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)comsvcs(\.dll)?.{0,10}(minidump|#\s*\+?0*24\b)</field>
+    <description>comsvcs.dll MiniDump run by $(win.eventdata.image) - possible LSASS credential dumping</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+  <!-- T1003.001: ProcDump pointed at LSASS. Uses originalFileName so a renamed
+       procdump.exe still matches. -->
+  <rule id="100102" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^procdump</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)lsass</field>
+    <description>ProcDump targeting LSASS: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<group name="lab,defense_evasion,">
+
+  <!-- T1562.001: Defender real-time protection turned off (Defender event 5001).
+       Raises built-in 62152 from level 5 to 12. Needs the Windows Defender
+       Operational channel in the agent's ossec.conf. -->
+  <rule id="100103" level="12">
+    <if_sid>62152</if_sid>
+    <description>Defender real-time protection was turned off</description>
+    <mitre>
+      <id>T1562.001</id>
     </mitre>
   </rule>
 
