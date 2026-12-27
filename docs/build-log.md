@@ -9,18 +9,19 @@ Newest first. One entry per session: what was done, what broke, what was learned
 - **Broke:** the first download rule missed any command containing `.ps1`, because built-in 92028 (level 0) took the event first. Fixed with copies of the rules under 92028.
 - Checked 26 cases with `wazuh-logtest`, then reran the attacks live. All the expected rules fired.
 - **Learned:** Wazuh checks level 0 rules first, so a quiet built-in rule can hide an event from a custom one.
-- **To check:** 100101 has the same problem when WMI starts the process (built-in 92069). 100100 should still catch the LSASS access; not tested.
 - Took snapshot `clean-defender-log`, which includes the Defender channel. `clean` is kept.
 - Finished [T1053.005](../detections/T1053.005.md), scheduled tasks, with rules 100200 to 100203. Built-in 60228 is level 4 whatever the task runs, and nothing covers a changed task (4702).
 - Used the VM's own history as a baseline: 432 task changes and 95 existing tasks. It caught a Defender exclusion that didn't work before the rule went live.
 - **Broke:** the task rules matched nothing at first, because Wazuh doesn't decode XML escapes in rule patterns. Small probe rules found it.
 - Finished [T1547.001](../detections/T1547.001.md), Run keys and the Startup folder, with rules 100210 to 100215. All six fired live.
 - **Gap in the built-in rules:** a Run key written by PowerShell, the policy Run key and a changed Winlogon shell raised no registry alert. Sysmon had logged all three.
-- **To do:** Sysmon doesn't log a moved Startup folder (`User Shell Folders`). That needs a Sysmon config change.
 - Finished [T1136.001](../detections/T1136.001.md), local accounts, with rules 100220 to 100224. Done on Windows instead of the Ubuntu target while the evaluation licence is valid. All five fired live.
 - **Learned:** built-in alerts can fire without saying which account was involved. Putting the name in the description saves the analyst a step.
 - **Broke:** the Atomic cleanup for the hidden account doesn't work, so check the account list after every test.
 - All the planned Windows detections are done.
+- Closed the WMI gap: built-in 92069 (level 0) hid WMI-started processes from 100101, 100102 and 100301. Confirmed it live, then added copies 100104, 100105 and 100305.
+- Closed the moved Startup folder gap: added `Common Startup` to the Sysmon config and rule 100216.
+- **Broke:** 100216 alerted on the default value, because real events double the percent signs. The crafted cases had missed it.
 
 ## 2026-12-23
 - First detection finished: [T1003.001](../detections/T1003.001.md), LSASS memory, with rules 100100 to 100102. Also added [T1562.001](../detections/T1562.001.md), Defender turned off, as rule 100103.

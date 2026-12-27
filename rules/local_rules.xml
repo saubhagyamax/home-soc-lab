@@ -46,6 +46,27 @@
     </mitre>
   </rule>
 
+  <!-- Copies of 100101 and 100102 under built-in 92069. That rule is level 0 and takes
+       anything started by WMI before the two rules above see it. Keep them in step. -->
+  <rule id="100104" level="12">
+    <if_sid>92069</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)comsvcs(\.dll)?.{0,10}(minidump|#\s*\+?0*24\b)</field>
+    <description>comsvcs.dll MiniDump run by $(win.eventdata.image) - possible LSASS credential dumping</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="100105" level="12">
+    <if_sid>92069</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^procdump</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)lsass</field>
+    <description>ProcDump targeting LSASS: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+  </rule>
+
 </group>
 
 <group name="lab,defense_evasion,">
@@ -121,6 +142,19 @@
 
   <rule id="100304" level="12">
     <if_sid>92028</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?is)^(?=.*(\.Download(String|Data)|XmlHttp|\b(Invoke-WebRequest|iwr|Invoke-RestMethod|irm)\b))(?=.*\b(iex|Invoke-Expression)\b)</field>
+    <description>PowerShell download-and-run command started by $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- Copy of 100301 for PowerShell started by WMI (built-in 92069, level 0).
+       Encoded commands started that way are covered by built-in 92071. -->
+  <rule id="100305" level="12">
+    <if_sid>92069</if_sid>
     <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?is)^(?=.*(\.Download(String|Data)|XmlHttp|\b(Invoke-WebRequest|iwr|Invoke-RestMethod|irm)\b))(?=.*\b(iex|Invoke-Expression)\b)</field>
     <description>PowerShell download-and-run command started by $(win.eventdata.parentImage)</description>
@@ -238,6 +272,18 @@
     <if_group>sysmon_event_11</if_group>
     <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\+AppData\\+Roaming\\+Microsoft\\+Windows\\+Start Menu\\+Programs\\+Startup\\+.+\.(?:exe|com|dll|scr|pif|bat|cmd|ps1|vbs|vbe|jse?|wsf|wsh|hta|lnk|url|msi)$</field>
     <description>$(win.eventdata.targetFilename) placed in a user Startup folder by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+  <!-- T1547.001: Startup folder pointed somewhere else (Sysmon event 13). The shared
+       folder needs the extra "Common Startup" line added by configs/windows/sysmon.ps1. -->
+  <rule id="100216" level="12">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Explorer\\+(?:User )?Shell Folders\\+(?:Common )?Startup$</field>
+    <field name="win.eventdata.details" type="pcre2" negate="yes">(?i)^(?:%+ProgramData%+|C:\\+ProgramData|%+APPDATA%+|(?:%+USERPROFILE%+|C:\\+Users\\+[^\\]+|C:\\+Windows\\+System32\\+config\\+systemprofile)\\+AppData\\+Roaming)\\+Microsoft\\+Windows\\+Start Menu\\+Programs\\+Startup$</field>
+    <description>Startup folder moved to $(win.eventdata.details)</description>
     <mitre>
       <id>T1547.001</id>
     </mitre>
