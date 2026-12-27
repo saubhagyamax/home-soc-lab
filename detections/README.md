@@ -6,7 +6,7 @@ One write-up per technique, using [_template.md](_template.md).
 | --- | --- | --- | --- | --- |
 | [T1059.001](T1059.001.md) | PowerShell | WIN11-LAB | 100300 to 100304 | Tested and tuned |
 | [T1053.005](T1053.005.md) | Scheduled task | WIN11-LAB | 100200 to 100203 | Tested and tuned |
-| T1547.001 | Registry Run key | WIN11-LAB | - | Planned |
+| [T1547.001](T1547.001.md) | Registry Run key and Startup folder | WIN11-LAB | 100210 to 100215 | Tested and tuned |
 | [T1003.001](T1003.001.md) | LSASS memory access | WIN11-LAB | 100100, 100101, 100102 | Tested and tuned |
 | [T1562.001](T1562.001.md) | Disable Defender | WIN11-LAB | 100103 | Tested |
 | T1110.001 | SSH password brute force | target | built-in | Planned |

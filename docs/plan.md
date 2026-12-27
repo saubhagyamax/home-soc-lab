@@ -54,7 +54,7 @@ Tick items off as they're done and add a dated entry to [build-log.md](build-log
 ## Phase 7: Detections (target: about 8 in 3 weeks)
 - [x] T1059.001 PowerShell
 - [x] T1053.005 Scheduled task
-- [ ] T1547.001 Registry Run key
+- [x] T1547.001 Registry Run key
 - [x] T1003.001 LSASS access
 - [x] T1562.001 Defender turned off (added during the LSASS test)
 - [ ] T1110.001 SSH brute force
