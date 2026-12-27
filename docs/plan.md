@@ -41,10 +41,10 @@ Tick items off as they're done and add a dated entry to [build-log.md](build-log
 - [x] Fix: VM froze a few minutes after boot since the first update reboot (CPU type `x86-64-v2-AES`)
 
 ## Phase 5: Ubuntu target
-- [ ] VM: 1 vCPU, 1GB, 20GB
-- [ ] auditd and Wazuh agent, audit log collected
-- [ ] Moved to `vmbr1` at `10.10.10.30`, agent Active
-- [ ] Snapshot `clean`
+- [x] VM: 1 vCPU, 1GB, 20GB
+- [x] auditd and Wazuh agent, audit log collected
+- [x] Moved to `vmbr1` at `10.10.10.30`, agent Active
+- [x] Snapshot `clean`
 
 ## Phase 6: MacBook control centre
 - [ ] SSH keys and `~/.ssh/config` (ProxyJump through Wazuh)

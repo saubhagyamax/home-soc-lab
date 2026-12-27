@@ -1,0 +1,17 @@
+# Lab audit rules. Install as /etc/audit/rules.d/lab.rules, then: sudo augenrules --load
+# The keys are the ones Wazuh's built-in audit rules look for (w = write, c = command).
+
+# Accounts, sudo, SSH and cron settings
+-w /etc/passwd -p wa -k audit-wazuh-w
+-w /etc/shadow -p wa -k audit-wazuh-w
+-w /etc/group -p wa -k audit-wazuh-w
+-w /etc/sudoers -p wa -k audit-wazuh-w
+-w /etc/sudoers.d/ -p wa -k audit-wazuh-w
+-w /etc/ssh/ -p wa -k audit-wazuh-w
+-w /etc/crontab -p wa -k audit-wazuh-w
+-w /etc/cron.d/ -p wa -k audit-wazuh-w
+-w /var/spool/cron/ -p wa -k audit-wazuh-w
+
+# Commands run by anyone who logged in (including through sudo), but not by services
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve -F auid>=1000 -F auid!=unset -k audit-wazuh-c

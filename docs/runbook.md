@@ -190,15 +190,18 @@ Don't start it from the CLI: the "Press any key to boot from CD" prompt only las
 19. From the Mac, reach Windows via the Wazuh VM: `ssh -J seb@192.168.1.60 labadmin@10.10.10.20`.
 20. The agent should stay **Active**. Take a snapshot named `clean`.
 
-## Phase 5: Ubuntu target VM (about 45 min)
+## Phase 5: Ubuntu target VM (about 15 min)
 
-1. Create the VM: name `target`, 1 core, 1024 MB, 20GB, on `vmbr0`.
-2. Install Ubuntu Server 24.04 (DHCP for now) with user `seb` and OpenSSH.
-3. Run `sudo apt update && sudo apt full-upgrade -y && sudo apt install auditd qemu-guest-agent -y`.
-4. Wazuh agent: in the dashboard, go to Deploy new agent → Linux DEB amd64, with server `10.10.10.10` and name `target`. Then run `sudo systemctl daemon-reload && sudo systemctl enable --now wazuh-agent`.
-5. Add the audit log block from `configs/linux/ossec-localfile.xml` to `/var/ossec/etc/ossec.conf`, then run `sudo systemctl restart wazuh-agent`.
-6. Shut down and move the NIC to `vmbr1`. Set netplan to `10.10.10.30/24` with no routes.
-7. Confirm the agent is Active, then take a snapshot named `clean`.
+Built from the Ubuntu 24.04 cloud image, like the Wazuh VM. Scripts are in [`configs/linux/`](../configs/linux/).
+
+1. Shut down `win11` first, to stay inside the RAM budget.
+2. On the Proxmox host, copy `cloud-init-vendor.yaml` to `/var/lib/vz/snippets/target-vendor.yaml` and run `create-vm.sh`. The VM (ID 102) gets a temporary home-network NIC and `10.10.10.30` on `vmbr1`.
+3. Copy `setup-agent.sh`, `audit.rules` and `isolate.sh` to the VM, through the Wazuh VM (`ssh -J seb@192.168.1.60 seb@10.10.10.30`).
+4. Wait for `cloud-init status --wait`, then run `sudo bash setup-agent.sh`. It installs the Wazuh agent at the manager's version and loads the audit rules.
+5. Run `sudo bash isolate.sh`. Then on the Proxmox host: `qm shutdown 102 && qm set 102 --delete net0,ipconfig0 && qm start 102`.
+6. Check there's no way out: `ip route` should show only `10.10.10.0/24`.
+7. Wait a minute after boot, since the agent restarts itself once. Then test with `sudo touch /etc/cron.d/lab-test` (rule 80790) and an SSH login as a user that doesn't exist (rule 5710). Delete the file.
+8. Take a snapshot named `clean`.
 
 **RAM budget (16GB, fixed)**
 

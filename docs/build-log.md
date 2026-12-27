@@ -2,6 +2,14 @@
 
 Newest first. One entry per session: what was done, what broke, what was learned.
 
+## 2026-12-28
+- Built the Ubuntu target (VM 102) from the 24.04 cloud image, with scripts in `configs/linux/`. Agent 002 `target` is Active over the lab network. Phase 5 done.
+- Isolated it: only `vmbr1` at `10.10.10.30`, no gateway or DNS. Confirmed it can't reach the internet or the home router.
+- Audit rules cover account, sudo, SSH and cron files, plus commands run by logged-in users.
+- **Noise fixed:** Ubuntu's login banner scripts raised 68 command alerts per SSH login. Turning them off cut that to 7.
+- **Learned:** the agent restarted itself shortly after its first isolated boot, and two test events sent at that moment never arrived. A repeat a minute later worked.
+- Snapshot `clean` taken. Also took `clean-detections` on the Windows VM and shut it down, so only one victim runs at a time.
+
 ## 2026-12-27
 - Finished [T1059.001](../detections/T1059.001.md), PowerShell, with rules 100300 to 100304: encoded commands, download and run, and code run from an alternate data stream.
 - Ran five Atomic tests with Defender on. Three ran, Defender blocked one (registry payload, 62123) and one is missing its module.

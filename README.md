@@ -13,7 +13,7 @@ Everything runs on one dedicated laptop (Lenovo Legion 5i, 16GB RAM) using Proxm
 | 2 | Isolated lab network (`vmbr1`) | Done |
 | 3 | Wazuh SIEM (all-in-one) | Done |
 | 4 | Windows 11 victim (Sysmon + agent) | Done |
-| 5 | Ubuntu target (auditd + agent) | Not started |
+| 5 | Ubuntu target (auditd + agent) | Done |
 | 6 | MacBook as control centre | Not started |
 | 7 | Attack, detect, tune (Atomic Red Team) | In progress (6 techniques done) |
 | 8 | Write-ups | Ongoing |
