@@ -10,6 +10,10 @@ Newest first. One entry per session: what was done, what broke, what was learned
 - Checked 26 cases with `wazuh-logtest`, then reran the attacks live. All the expected rules fired.
 - **Learned:** Wazuh checks level 0 rules first, so a quiet built-in rule can hide an event from a custom one.
 - **To check:** 100101 has the same problem when WMI starts the process (built-in 92069). 100100 should still catch the LSASS access; not tested.
+- Took snapshot `clean-defender-log`, which includes the Defender channel. `clean` is kept.
+- Finished [T1053.005](../detections/T1053.005.md), scheduled tasks, with rules 100200 to 100203. Built-in 60228 is level 4 whatever the task runs, and nothing covers a changed task (4702).
+- Used the VM's own history as a baseline: 432 task changes and 95 existing tasks. It caught a Defender exclusion that didn't work before the rule went live.
+- **Broke:** the task rules matched nothing at first, because Wazuh doesn't decode XML escapes in rule patterns. Small probe rules found it.
 
 ## 2026-12-23
 - First detection finished: [T1003.001](../detections/T1003.001.md), LSASS memory, with rules 100100 to 100102. Also added [T1562.001](../detections/T1562.001.md), Defender turned off, as rule 100103.

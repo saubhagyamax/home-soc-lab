@@ -131,3 +131,53 @@
   </rule>
 
 </group>
+
+<group name="lab,persistence,">
+
+  <!-- T1053.005: scheduled task created (Security 4698) or changed (4702).
+       Wazuh receives the task XML with its brackets escaped, so the patterns look for
+       the text "&lt;Command&gt;". They only read the Command and Arguments values.
+       The ampersand is written \x26 because Wazuh doesn't decode XML escapes in rules.
+       Level 12: script hosts, downloads, encoded or hidden PowerShell.
+       Level 8: any cmd or PowerShell task, or a program in a user-writable folder.
+       rundll32 is left out: many built-in Windows tasks use it. -->
+  <rule id="100200" level="12">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.taskContent" type="pcre2">(?is)\x26lt;(?:Command|Arguments)\x26gt;(?:(?!\x26lt;/(?:Command|Arguments)).)*?(?:\b(?:mshta|wscript|cscript|regsvr32)\b|\b(?:iex|iwr|irm|Invoke-Expression|Invoke-WebRequest|Invoke-RestMethod|FromBase64String)\b|\.Download(?:String|Data|File)|https?://|\B-w[a-z]*\s+hidden|\B[-/]e(?:c|n|nc|nco[a-z]*)?\s+[a-z0-9+/]{16,})</field>
+    <description>Scheduled task $(win.eventdata.taskName) created with a suspicious action</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <rule id="100201" level="8">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.taskContent" type="pcre2">(?is)\x26lt;(?:Command|Arguments)\x26gt;(?:(?!\x26lt;/(?:Command|Arguments)).)*?(?:\b(?:cmd|powershell|pwsh)\b|\\+Users\\+|%(?:local)?appdata%|%te?mp%|\\+Temp\\+|\\+ProgramData\\++(?!Microsoft\\+Windows Defender\\+))</field>
+    <description>Scheduled task $(win.eventdata.taskName) created to run a shell or a program in a user-writable folder</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Built-in rules have nothing for 4702, so changing an existing task is silent. -->
+  <rule id="100202" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4702$</field>
+    <field name="win.eventdata.taskContentNew" type="pcre2">(?is)\x26lt;(?:Command|Arguments)\x26gt;(?:(?!\x26lt;/(?:Command|Arguments)).)*?(?:\b(?:mshta|wscript|cscript|regsvr32)\b|\b(?:iex|iwr|irm|Invoke-Expression|Invoke-WebRequest|Invoke-RestMethod|FromBase64String)\b|\.Download(?:String|Data|File)|https?://|\B-w[a-z]*\s+hidden|\B[-/]e(?:c|n|nc|nco[a-z]*)?\s+[a-z0-9+/]{16,})</field>
+    <description>Scheduled task $(win.eventdata.taskName) changed to a suspicious action</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <rule id="100203" level="8">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4702$</field>
+    <field name="win.eventdata.taskContentNew" type="pcre2">(?is)\x26lt;(?:Command|Arguments)\x26gt;(?:(?!\x26lt;/(?:Command|Arguments)).)*?(?:\b(?:cmd|powershell|pwsh)\b|\\+Users\\+|%(?:local)?appdata%|%te?mp%|\\+Temp\\+|\\+ProgramData\\++(?!Microsoft\\+Windows Defender\\+))</field>
+    <description>Scheduled task $(win.eventdata.taskName) changed to run a shell or a program in a user-writable folder</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+</group>
