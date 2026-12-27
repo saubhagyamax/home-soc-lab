@@ -58,7 +58,7 @@ Tick items off as they're done and add a dated entry to [build-log.md](build-log
 - [x] T1003.001 LSASS access
 - [x] T1562.001 Defender turned off (added during the LSASS test)
 - [ ] T1110.001 SSH brute force
-- [ ] T1136.001 Local account creation
+- [x] T1136.001 Local account creation
 
 ## Next projects
 - [ ] Microsoft Sentinel and KQL detections on the same Windows VM

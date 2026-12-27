@@ -10,4 +10,4 @@ One write-up per technique, using [_template.md](_template.md).
 | [T1003.001](T1003.001.md) | LSASS memory access | WIN11-LAB | 100100, 100101, 100102 | Tested and tuned |
 | [T1562.001](T1562.001.md) | Disable Defender | WIN11-LAB | 100103 | Tested |
 | T1110.001 | SSH password brute force | target | built-in | Planned |
-| T1136.001 | Local account creation | target | - | Planned |
+| [T1136.001](T1136.001.md) | Local account creation | WIN11-LAB | 100220 to 100224 | Tested and tuned |

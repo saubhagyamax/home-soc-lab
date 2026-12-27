@@ -243,4 +243,60 @@
     </mitre>
   </rule>
 
+  <!-- T1136.001: local accounts. Built-in 60109 gives creating and enabling an account the
+       same level 8 alert, and 60154 doesn't say who was added to Administrators.
+       These name the account and who did it. -->
+  <rule id="100220" level="10">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Local account $(win.eventdata.targetUserName) created by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+  </rule>
+
+  <!-- A name ending in $ looks like a computer account and is left out of "net user". -->
+  <rule id="100221" level="12">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2">\$$</field>
+    <description>Hidden local account $(win.eventdata.targetUserName) created by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1564.002</id>
+    </mitre>
+  </rule>
+
+  <!-- Built-in Administrator (RID 500) or Guest (RID 501). Both are off by default. -->
+  <rule id="100222" level="12">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID">^4722$</field>
+    <field name="win.eventdata.targetSid" type="pcre2">^S-1-5-21-[\d-]+-50[01]$</field>
+    <description>Built-in account $(win.eventdata.targetUserName) enabled by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1098</id>
+      <id>T1078.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="100223" level="12">
+    <if_sid>60154</if_sid>
+    <field name="win.system.eventID">^4732$</field>
+    <description>$(win.eventdata.memberSid) added to Administrators by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1098.007</id>
+    </mitre>
+  </rule>
+
+  <!-- T1564.002: account hidden from the sign-in screen (Sysmon event 13). -->
+  <rule id="100224" level="12">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Winlogon\\+SpecialAccounts\\+UserList\\+</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)^DWORD \(0x00000000\)$</field>
+    <description>Account hidden from the sign-in screen: $(win.eventdata.targetObject)</description>
+    <mitre>
+      <id>T1564.002</id>
+    </mitre>
+  </rule>
+
 </group>

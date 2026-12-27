@@ -17,6 +17,10 @@ Newest first. One entry per session: what was done, what broke, what was learned
 - Finished [T1547.001](../detections/T1547.001.md), Run keys and the Startup folder, with rules 100210 to 100215. All six fired live.
 - **Gap in the built-in rules:** a Run key written by PowerShell, the policy Run key and a changed Winlogon shell raised no registry alert. Sysmon had logged all three.
 - **To do:** Sysmon doesn't log a moved Startup folder (`User Shell Folders`). That needs a Sysmon config change.
+- Finished [T1136.001](../detections/T1136.001.md), local accounts, with rules 100220 to 100224. Done on Windows instead of the Ubuntu target while the evaluation licence is valid. All five fired live.
+- **Learned:** built-in alerts can fire without saying which account was involved. Putting the name in the description saves the analyst a step.
+- **Broke:** the Atomic cleanup for the hidden account doesn't work, so check the account list after every test.
+- All the planned Windows detections are done.
 
 ## 2026-12-23
 - First detection finished: [T1003.001](../detections/T1003.001.md), LSASS memory, with rules 100100 to 100102. Also added [T1562.001](../detections/T1562.001.md), Defender turned off, as rule 100103.
