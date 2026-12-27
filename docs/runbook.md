@@ -239,6 +239,7 @@ Don't start it from the CLI: the "Press any key to boot from CD" prompt only las
 - They go in `/var/ossec/etc/rules/local_rules.xml`, with IDs 100000–120000.
 - Always test with `/var/ossec/bin/wazuh-logtest`, then `sudo systemctl restart wazuh-manager`.
 - `wazuh-logtest` decodes pasted Windows events as `json`, so the Windows rules never match. To test them, back up `/var/ossec/ruleset/rules/0575-win-base_rules.xml`, then in rule 60000 remove `<category>ossec</category>` and change `windows_eventchannel` to `json`. Run logtest, then **restore the file before restarting the manager**.
+- Built-in level 0 rules are checked first and can take an event before a custom rule at the same point sees it. On Sysmon event 1 these are 92025 (`reg.exe`), 92028 (PowerShell with a script extension), 92042 (`netsh`) and 92069 (started by WMI). Add a copy of the rule with `<if_sid>` set to that ID.
 - Check the syntax with `sudo /var/ossec/bin/wazuh-analysisd -t` before restarting.
 - If Defender blocks a test, the tool never starts and Sysmon rules stay quiet. Look for 62123 instead.
 

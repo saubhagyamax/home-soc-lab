@@ -62,3 +62,72 @@
   </rule>
 
 </group>
+
+<group name="lab,execution,">
+
+  <!-- T1059.001: encoded PowerShell command, started by any parent (Sysmon event 1).
+       Built-in 92057 needs a PowerShell parent and misses "-enc".
+       Excludes the QEMU guest agent helper by full path: the lab is managed through it. -->
+  <rule id="100300" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s(-|/|\xE2\x80[\x93-\x95])e(c|n|nc|nco[a-z]*)?[\s:]+[\\"']*[a-z0-9+/]{16,}</field>
+    <field name="win.eventdata.parentImage" type="pcre2" negate="yes">(?i)^C:\\+Program Files\\+Qemu-ga\\+gspawn-win64-helper\.exe$</field>
+    <description>Encoded PowerShell command started by $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027.010</id>
+    </mitre>
+  </rule>
+
+  <!-- T1059.001: download and run in one PowerShell command line (Sysmon event 1). -->
+  <rule id="100301" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?is)^(?=.*(\.Download(String|Data)|XmlHttp|\b(Invoke-WebRequest|iwr|Invoke-RestMethod|irm)\b))(?=.*\b(iex|Invoke-Expression)\b)</field>
+    <description>PowerShell download-and-run command started by $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- T1059.001: script read from an NTFS alternate data stream and run
+       (script block logging, event 4104). Built-in 91837 is only level 4. -->
+  <rule id="100302" level="10">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?is)^(?=.*\b(Get-Content|gc)\b[^|;\r\n]*\s-Stream\b)(?=.*\b(iex|Invoke-Expression)\b)</field>
+    <description>PowerShell ran code read from an NTFS alternate data stream</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1564.004</id>
+    </mitre>
+  </rule>
+
+  <!-- Copies of 100300 and 100301 under built-in 92028. That rule is level 0 and is
+       checked first, so it takes any PowerShell command line containing ".ps1", ".js"
+       and similar before the two rules above see it. Keep the conditions in step. -->
+  <rule id="100303" level="12">
+    <if_sid>92028</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s(-|/|\xE2\x80[\x93-\x95])e(c|n|nc|nco[a-z]*)?[\s:]+[\\"']*[a-z0-9+/]{16,}</field>
+    <field name="win.eventdata.parentImage" type="pcre2" negate="yes">(?i)^C:\\+Program Files\\+Qemu-ga\\+gspawn-win64-helper\.exe$</field>
+    <description>Encoded PowerShell command started by $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027.010</id>
+    </mitre>
+  </rule>
+
+  <rule id="100304" level="12">
+    <if_sid>92028</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^(powershell\.exe|pwsh\.dll)$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?is)^(?=.*(\.Download(String|Data)|XmlHttp|\b(Invoke-WebRequest|iwr|Invoke-RestMethod|irm)\b))(?=.*\b(iex|Invoke-Expression)\b)</field>
+    <description>PowerShell download-and-run command started by $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+</group>

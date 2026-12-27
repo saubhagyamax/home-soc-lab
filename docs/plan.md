@@ -52,7 +52,7 @@ Tick items off as they're done and add a dated entry to [build-log.md](build-log
 - [ ] End-to-end test: SSH brute force on the target raises an alert
 
 ## Phase 7: Detections (target: about 8 in 3 weeks)
-- [ ] T1059.001 PowerShell
+- [x] T1059.001 PowerShell
 - [ ] T1053.005 Scheduled task
 - [ ] T1547.001 Registry Run key
 - [x] T1003.001 LSASS access

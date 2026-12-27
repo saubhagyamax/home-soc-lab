@@ -4,7 +4,7 @@ One write-up per technique, using [_template.md](_template.md).
 
 | ATT&CK | Technique | Host | Rule ID | Status |
 | --- | --- | --- | --- | --- |
-| T1059.001 | PowerShell | WIN11-LAB | - | Planned |
+| [T1059.001](T1059.001.md) | PowerShell | WIN11-LAB | 100300 to 100304 | Tested and tuned |
 | T1053.005 | Scheduled task | WIN11-LAB | - | Planned |
 | T1547.001 | Registry Run key | WIN11-LAB | - | Planned |
 | [T1003.001](T1003.001.md) | LSASS memory access | WIN11-LAB | 100100, 100101, 100102 | Tested and tuned |

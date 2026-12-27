@@ -2,6 +2,15 @@
 
 Newest first. One entry per session: what was done, what broke, what was learned.
 
+## 2026-12-27
+- Finished [T1059.001](../detections/T1059.001.md), PowerShell, with rules 100300 to 100304: encoded commands, download and run, and code run from an alternate data stream.
+- Ran five Atomic tests with Defender on. Three ran, Defender blocked one (registry payload, 62123) and one is missing its module.
+- **Gaps in the built-in rules:** 92057 doesn't cover `-enc`. Download and run, and alternate data streams, only reached level 4.
+- **Broke:** the first download rule missed any command containing `.ps1`, because built-in 92028 (level 0) took the event first. Fixed with copies of the rules under 92028.
+- Checked 26 cases with `wazuh-logtest`, then reran the attacks live. All the expected rules fired.
+- **Learned:** Wazuh checks level 0 rules first, so a quiet built-in rule can hide an event from a custom one.
+- **To check:** 100101 has the same problem when WMI starts the process (built-in 92069). 100100 should still catch the LSASS access; not tested.
+
 ## 2026-12-23
 - First detection finished: [T1003.001](../detections/T1003.001.md), LSASS memory, with rules 100100 to 100102. Also added [T1562.001](../detections/T1562.001.md), Defender turned off, as rule 100103.
 - Defender blocked both Atomic tests at first, and Wazuh showed nothing about it. The agent wasn't collecting Defender's log. Added the `Windows Defender/Operational` channel; blocked attacks now raise 62123.
